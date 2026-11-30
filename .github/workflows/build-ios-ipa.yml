@@ -51,7 +51,7 @@ jobs:
         working-directory: ios_app
         run: |
           mkdir -p Payload
-          cp -R "build/Build/Products/Release-iphoneos/Gronow Core.app" Payload/
+          cp -R "build/Build/Products/Release-iphoneos/GronowCore.app" Payload/
           zip -r -9 GronowCore-iOS.ipa Payload
           ls -lh GronowCore-iOS.ipa
 
