@@ -1,0 +1,58 @@
+name: GronowCore
+options:
+  bundleIdPrefix: com.gronow
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    PRODUCT_NAME: "Gronow Core"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    GENERATE_INFOPLIST_FILE: YES
+    INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+    INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+    INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+    INFOPLIST_KEY_CFBundleDisplayName: "Gronow Core"
+    INFOPLIST_KEY_NSCameraUsageDescription: "Necessária para escanear o QR Code de pareamento do Gronow Core no PC."
+    INFOPLIST_KEY_NSFaceIDUsageDescription: "Usado para confirmar ações sensíveis no PC (desligar, reiniciar ou comandos críticos)."
+    INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Necessária para enviar Wake-on-LAN (UDP) e controlar o Gronow Core diretamente na rede Wi-Fi local."
+
+targets:
+  GronowCore:
+    type: application
+    platform: iOS
+    sources:
+      - path: GronowCore
+    info:
+      path: GronowCore/Info.plist
+      properties:
+        CFBundleDisplayName: Gronow Core
+        NSCameraUsageDescription: Necessária para escanear o QR Code de pareamento do Gronow Core no PC.
+        NSFaceIDUsageDescription: Usado para confirmar ações sensíveis no PC (desligar, reiniciar ou comandos críticos).
+        NSLocalNetworkUsageDescription: Necessária para enviar Wake-on-LAN (UDP) e controlar o Gronow Core diretamente na rede Wi-Fi local.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        UILaunchScreen:
+          UIColorName: ""
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gronow.core.ios
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  GronowCoreTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: GronowCoreTests
+    dependencies:
+      - target: GronowCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gronow.core.ios.tests

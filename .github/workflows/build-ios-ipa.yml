@@ -1,0 +1,63 @@
+name: Build Gronow Core iOS (.ipa)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'ios_app/**'
+      - '.github/workflows/build-ios-ipa.yml'
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        working-directory: ios_app
+        run: xcodegen generate
+
+      - name: Run Unit Tests (iOS Simulator)
+        working-directory: ios_app
+        run: |
+          SIM_DEST=$(xcrun simctl list devices available | grep -m1 -E "iPhone (16|15|14)" | sed -E 's/.*\(([0-9A-F-]+)\).*/id=\1/')
+          echo "Using simulator destination: $SIM_DEST"
+          xcodebuild test \
+            -project GronowCore.xcodeproj \
+            -scheme GronowCore \
+            -destination "platform=iOS Simulator,${SIM_DEST}" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build Unsigned Release .app for iPhone (arm64)
+        working-directory: ios_app
+        run: |
+          xcodebuild build \
+            -project GronowCore.xcodeproj \
+            -scheme GronowCore \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES
+
+      - name: Package .ipa for SideStore / Sideloadly
+        working-directory: ios_app
+        run: |
+          mkdir -p Payload
+          cp -R "build/Build/Products/Release-iphoneos/Gronow Core.app" Payload/
+          zip -r -9 GronowCore-iOS.ipa Payload
+          ls -lh GronowCore-iOS.ipa
+
+      - name: Upload GronowCore-iOS.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GronowCore-iOS-ipa
+          path: ios_app/GronowCore-iOS.ipa
+          retention-days: 30
